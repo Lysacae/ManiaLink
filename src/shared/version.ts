@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.2.0'
+export const APP_VERSION = '1.2.1'
 export const GITHUB_REPO = 'Lysacae/ManiaLink'
 export const GITHUB_URL = 'https://github.com/Lysacae/ManiaLink'
 export const DISCORD_USER = 'lysacae'

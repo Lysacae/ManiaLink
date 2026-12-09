@@ -1,5 +1,5 @@
 import { app, shell } from 'electron'
-import { createWriteStream, existsSync, unlinkSync } from 'fs'
+import { createWriteStream, existsSync, openSync, readSync, closeSync, statSync, unlinkSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { spawn } from 'child_process'
 import { pipeline } from 'stream/promises'
@@ -84,34 +84,71 @@ export async function fetchLatestUpdate(currentVersion = APP_VERSION): Promise<L
   }
 }
 
+function assertInstaller(file: string): void {
+  const size = statSync(file).size
+  const fd = openSync(file, 'r')
+  const header = Buffer.alloc(2)
+  try {
+    readSync(fd, header, 0, 2, 0)
+  } finally {
+    closeSync(fd)
+  }
+  if (size < 1_000_000 || header.toString('ascii') !== 'MZ') {
+    throw new Error('Installateur téléchargé invalide')
+  }
+}
+
 export async function downloadAndRunUpdate(url: string): Promise<void> {
-  const tmp = join(app.getPath('temp'), `ManiaLink-Setup-${Date.now()}.exe`)
+  const stamp = Date.now()
+  const tmp = join(app.getPath('temp'), `ManiaLink-Setup-${stamp}.exe`)
+  const scriptPath = join(app.getPath('temp'), `manialink-update-${stamp}.ps1`)
+  const logPath = join(app.getPath('temp'), 'manialink-update.log')
   const res = await fetch(url, {
-    headers: { 'User-Agent': `ManiaLink/${APP_VERSION}` },
+    headers: {
+      'User-Agent': `ManiaLink/${APP_VERSION}`,
+      Accept: 'application/octet-stream'
+    },
     redirect: 'follow'
   })
   if (!res.ok || !res.body) throw new Error(`Téléchargement impossible (${res.status})`)
 
   await pipeline(Readable.fromWeb(res.body as import('stream/web').ReadableStream), createWriteStream(tmp))
   if (!existsSync(tmp)) throw new Error('Fichier d’installation introuvable')
+  assertInstaller(tmp)
 
-  const pid = process.pid
+  const q = (value: string) => value.replace(/'/g, "''")
   const ps = `
-$pidToWait = ${pid}
-$setup = '${tmp.replace(/'/g, "''")}'
-try { Wait-Process -Id $pidToWait -ErrorAction SilentlyContinue } catch {}
-Start-Sleep -Milliseconds 400
-Start-Process -FilePath $setup -ArgumentList '/S','/UPDATE','/R' -Wait
-Remove-Item -Force $setup -ErrorAction SilentlyContinue
+$ErrorActionPreference = 'Continue'
+$log = '${q(logPath)}'
+$setup = '${q(tmp)}'
+$script = '${q(scriptPath)}'
+function Log($m) { Add-Content -Path $log -Value "$(Get-Date -Format o) $m" }
+Log "wait ${process.pid}"
+try { Wait-Process -Id ${process.pid} -Timeout 45 -ErrorAction SilentlyContinue } catch {}
+Start-Sleep -Seconds 1
+Log "install $setup"
+$proc = Start-Process -FilePath $setup -ArgumentList '/S' -PassThru -Wait
+$code = $proc.ExitCode
+Log "exit $code"
+if ($null -eq $code -or $code -ne 0) {
+  Log "open visible installer"
+  Start-Process -FilePath $setup
+} else {
+  Remove-Item -Force $setup -ErrorAction SilentlyContinue
+}
+Remove-Item -Force $script -ErrorAction SilentlyContinue
 `
-  const encoded = Buffer.from(ps, 'utf16le').toString('base64')
-  spawn(
-    'powershell.exe',
-    ['-NoProfile', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded],
-    { detached: true, stdio: 'ignore' }
-  ).unref()
+  writeFileSync(scriptPath, ps, 'utf8')
 
-  setTimeout(() => app.quit(), 700)
+  // `start` detaches from Electron's job so the helper survives app.quit().
+  const child = spawn(
+    'cmd.exe',
+    ['/d', '/c', 'start', '', '/min', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath],
+    { detached: true, stdio: 'ignore', windowsHide: true }
+  )
+  child.unref()
+
+  setTimeout(() => app.quit(), 400)
 }
 
 export async function openUpdateUrl(url: string): Promise<void> {

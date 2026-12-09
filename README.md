@@ -36,6 +36,10 @@ Build : `npm run dist`
 
 ## Changelog
 
+### 1.2.1
+
+- Correction de l’installation depuis la popup : l’app se fermait avant que l’installateur démarre, et ne se rouvrait pas
+
 ### 1.2.0
 
 - Interface Bureau : barre d’outils grise, bleu système, coins droits
