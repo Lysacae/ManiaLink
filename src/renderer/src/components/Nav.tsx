@@ -1,5 +1,4 @@
 import clsx from 'clsx'
-import { Logo } from './Logo'
 
 export type PageId = 'download' | 'queue' | 'history' | 'settings'
 
@@ -21,10 +20,6 @@ export function Nav({
 }) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-1 border-b border-ink-line bg-[#2a2c31] px-3">
-      <div className="mr-3 flex items-center gap-2 pr-2">
-        <Logo size={20} />
-        <span className="text-sm font-semibold tracking-tight text-white">ManiaLink</span>
-      </div>
       <nav className="flex min-w-0 flex-1 items-center gap-0.5">
         {items.map((item) => (
           <button

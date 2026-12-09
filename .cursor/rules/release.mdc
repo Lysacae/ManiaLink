@@ -1,0 +1,15 @@
+---
+description: Publish a GitHub release after every ManiaLink desktop update
+alwaysApply: true
+---
+
+# Releases
+
+After each user-facing change to the ManiaLink desktop app, ship it so installed apps can update:
+
+1. Bump the patch version in `package.json`, `src/shared/version.ts`, and the README changelog.
+2. Commit on `main` without changing git config. Set `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`, and `GIT_COMMITTER_EMAIL` to Lysacae / Lysacae@users.noreply.github.com for that command only.
+3. Build `ManiaLink-Setup-<version>.exe` with `npm run dist`.
+4. Push `main` and publish a GitHub release `v<version>` with that installer attached.
+
+Do not commit `docs/`. Do not force-push.

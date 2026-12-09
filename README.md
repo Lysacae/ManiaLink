@@ -36,6 +36,13 @@ Build : `npm run dist`
 
 ## Changelog
 
+### 1.2.2
+
+- Nouvelle icône
+- Titre de fichier modifiable avant le téléchargement
+- Collage du presse-papier et bouton Analyser sur la ligne de l’URL
+- Type de fichier affiché dans l’historique
+
 ### 1.2.1
 
 - Correction de l’installation depuis la popup : l’app se fermait avant que l’installateur démarre, et ne se rouvrait pas

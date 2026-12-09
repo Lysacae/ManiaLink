@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { DownloadItem } from '../../../shared/types'
-import { statusLabel } from '../lib/format'
+import { fileTypeLabel, statusLabel } from '../lib/format'
 
 export function HistoryPage({
   items,
@@ -46,12 +46,15 @@ export function HistoryPage({
         <div className="py-12 text-center text-mist">Aucun téléchargement.</div>
       ) : (
         <ul className="space-y-2">
-          {filtered.map((item) => (
+          {filtered.map((item) => {
+            const type = fileTypeLabel(item.outputPath, item.formatLabel)
+            return (
             <li key={item.id} className="card-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium text-white">{item.title}</div>
                 <div className="mt-1 text-xs text-mist">
                   {item.platform} · {statusLabel(item.status)}
+                  {type ? ` · ${type}` : ''}
                   {item.error ? ` · ${item.error}` : ''}
                 </div>
               </div>
@@ -92,7 +95,8 @@ export function HistoryPage({
                 </button>
               </div>
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
     </div>

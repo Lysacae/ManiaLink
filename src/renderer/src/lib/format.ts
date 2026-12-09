@@ -19,6 +19,31 @@ export function formatBytes(n?: number): string {
   return `${v.toFixed(v >= 10 || i === 0 ? 0 : 1)} ${units[i]}`
 }
 
+const FILE_TYPES = new Set([
+  'mp4',
+  'webm',
+  'mkv',
+  'm4a',
+  'mp3',
+  'opus',
+  'flac',
+  'wav',
+  'mov',
+  'avi',
+  'ogg',
+  'aac'
+])
+
+export function fileTypeLabel(outputPath?: string, formatLabel?: string): string {
+  const fromPath = outputPath?.split('.').pop()?.toLowerCase()
+  if (fromPath && FILE_TYPES.has(fromPath)) return fromPath.toUpperCase()
+  const fromLabel = (formatLabel || '')
+    .split('·')
+    .map((part) => part.trim().toLowerCase())
+    .find((part) => FILE_TYPES.has(part))
+  return fromLabel ? fromLabel.toUpperCase() : ''
+}
+
 export function statusLabel(status: string): string {
   switch (status) {
     case 'queued':

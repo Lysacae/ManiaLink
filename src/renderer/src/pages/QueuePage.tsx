@@ -30,7 +30,7 @@ export function QueuePage({
   if (!items.length) {
     return (
       <div className="animate-fadeUp py-16 text-center text-mist">
-        File vide. Lance un téléchargement.
+        Vide
       </div>
     )
   }

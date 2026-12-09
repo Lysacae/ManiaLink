@@ -44,6 +44,7 @@ const api = {
   pickFile: (filters?: { name: string; extensions: string[] }[]): Promise<string | null> =>
     ipcRenderer.invoke(IpcChannels.settingsPickFile, filters),
   getVersion: (): Promise<string> => ipcRenderer.invoke(IpcChannels.appGetVersion),
+  readClipboard: (): Promise<string> => ipcRenderer.invoke(IpcChannels.clipboardRead),
   openExternal: (url: string): Promise<boolean> =>
     ipcRenderer.invoke(IpcChannels.appOpenExternal, url),
   checkUpdates: (): Promise<LatestUpdate> => ipcRenderer.invoke(IpcChannels.updatesCheck),

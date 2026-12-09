@@ -22,7 +22,8 @@ export const IpcChannels = {
   updatesInstall: 'updates:install',
   updatesOpenUrl: 'updates:open-url',
   appGetVersion: 'app:get-version',
-  appOpenExternal: 'app:open-external'
+  appOpenExternal: 'app:open-external',
+  clipboardRead: 'clipboard:read'
 } as const
 
 export type IpcChannel = (typeof IpcChannels)[keyof typeof IpcChannels]

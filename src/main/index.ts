@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { existsSync, mkdirSync } from 'fs'
 import { electronApp, optimizer, is } from './utils/electron-toolkit'
@@ -16,6 +16,7 @@ let settings: AppSettings
 let queue: DownloadQueue
 
 function createWindow(): void {
+  const iconPath = join(__dirname, '../../resources/icon.png')
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 760,
@@ -24,6 +25,7 @@ function createWindow(): void {
     show: false,
     title: 'ManiaLink',
     backgroundColor: '#1E1F22',
+    ...(existsSync(iconPath) ? { icon: iconPath } : {}),
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -158,6 +160,7 @@ function registerIpc(): void {
   })
 
   ipcMain.handle(IpcChannels.appGetVersion, () => APP_VERSION)
+  ipcMain.handle(IpcChannels.clipboardRead, () => clipboard.readText())
   ipcMain.handle(IpcChannels.appOpenExternal, async (_e, url: string) => {
     await shell.openExternal(url)
     return true

@@ -1,6 +1,6 @@
 {
   "name": "manialink",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "ManiaLink — téléchargement de vidéos en ligne",
   "main": "./out/main/index.js",
   "author": "Lysacae",

@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
-import type { AppSettings, PlatformInfo, VideoMetadata } from '../../../shared/types'
+import type { AppSettings, VideoMetadata } from '../../../shared/types'
 import { formatBytes, formatDuration } from '../lib/format'
 
 export interface DownloadDraft {
@@ -8,6 +8,7 @@ export interface DownloadDraft {
   error: string | null
   meta: VideoMetadata | null
   formatId: string
+  title: string
 }
 
 export const emptyDownloadDraft = (): DownloadDraft => ({
@@ -15,7 +16,8 @@ export const emptyDownloadDraft = (): DownloadDraft => ({
   detectLabel: null,
   error: null,
   meta: null,
-  formatId: ''
+  formatId: '',
+  title: ''
 })
 
 export function DownloadPage({
@@ -29,14 +31,9 @@ export function DownloadPage({
   onDraftChange: (patch: Partial<DownloadDraft> | ((prev: DownloadDraft) => DownloadDraft)) => void
   onQueued: () => void
 }) {
-  const { url, detectLabel, error, meta, formatId } = draft
-  const [platforms, setPlatforms] = useState<PlatformInfo[]>([])
+  const { url, detectLabel, error, meta, formatId, title } = draft
   const [loading, setLoading] = useState(false)
   const [adding, setAdding] = useState(false)
-
-  useEffect(() => {
-    void window.manialink.listPlatforms().then(setPlatforms)
-  }, [])
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -93,7 +90,7 @@ export function DownloadPage({
         onDraftChange({ error: res.error })
         return
       }
-      onDraftChange({ meta: res.data, formatId: '' })
+      onDraftChange({ meta: res.data, formatId: '', title: res.data.title })
     } catch (err) {
       onDraftChange({ error: err instanceof Error ? err.message : 'Erreur' })
     } finally {
@@ -107,7 +104,12 @@ export function DownloadPage({
     setAdding(true)
     onDraftChange({ error: null })
     try {
-      await window.manialink.addDownload(meta, formatId, fmt?.label || formatId)
+      const filename = title.trim() || meta.title
+      await window.manialink.addDownload(
+        { ...meta, title: filename },
+        formatId,
+        fmt?.label || formatId
+      )
       onDraftChange(emptyDownloadDraft())
       onQueued()
     } catch (err) {
@@ -117,37 +119,52 @@ export function DownloadPage({
     }
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 animate-fadeUp">
-      <header className="pt-2 md:pt-6">
-        <h1 className="text-3xl font-semibold tracking-tight text-white">ManiaLink</h1>
-        <p className="mt-2 text-mist">Colle un lien. Choisis. Télécharge.</p>
-      </header>
+  async function pasteClipboard(): Promise<void> {
+    try {
+      const text = (await window.manialink.readClipboard()).trim()
+      if (!text) return
+      onDraftChange({ url: text, meta: null, error: null, title: '' })
+    } catch (err) {
+      onDraftChange({ error: err instanceof Error ? err.message : 'Presse-papier inaccessible' })
+    }
+  }
 
-      <form onSubmit={analyze} className="space-y-3">
-        <div className="relative">
-          <input
-            className="field pr-28 text-base"
-            placeholder="https://…"
-            value={url}
-            onChange={(e) => onDraftChange({ url: e.target.value, meta: null, error: null })}
-            autoFocus
-            spellCheck={false}
-          />
-          {detectLabel && (
-            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 bg-accent/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-accent">
-              {detectLabel}
-            </span>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="submit" className="btn-primary min-w-[140px]" disabled={loading}>
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 animate-fadeUp pt-2">
+      <form onSubmit={analyze}>
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <input
+              className={`field text-base ${detectLabel ? 'pr-40' : 'pr-12'}`}
+              placeholder="https://…"
+              value={url}
+              onChange={(e) =>
+                onDraftChange({ url: e.target.value, meta: null, error: null, title: '' })
+              }
+              autoFocus
+              spellCheck={false}
+            />
+            {detectLabel && (
+              <span className="pointer-events-none absolute right-11 top-1/2 -translate-y-1/2 bg-accent/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-accent">
+                {detectLabel}
+              </span>
+            )}
+            <button
+              type="button"
+              className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-accent hover:bg-white/5"
+              aria-label="Coller le presse-papier"
+              onClick={() => void pasteClipboard()}
+            >
+              <ClipboardIcon />
+            </button>
+          </div>
+          <button type="submit" className="btn-primary shrink-0" disabled={loading}>
             {loading ? 'Analyse…' : 'Analyser'}
           </button>
           {url && (
             <button
               type="button"
-              className="btn-ghost"
+              className="btn-ghost shrink-0"
               onClick={() => onDraftChange(emptyDownloadDraft())}
             >
               Effacer
@@ -178,7 +195,15 @@ export function DownloadPage({
             )}
             <div className="min-w-0 flex-1">
               <div className="text-xs uppercase tracking-wide text-accent">{meta.platform}</div>
-              <h2 className="mt-1 truncate text-lg font-medium text-white">{meta.title}</h2>
+              <label className="mt-2 block text-xs uppercase tracking-wide text-mist">Titre</label>
+              <input
+                className="field mt-1"
+                value={title}
+                placeholder={meta.title}
+                aria-label="Titre de la vidéo"
+                spellCheck={false}
+                onChange={(e) => onDraftChange({ title: e.target.value })}
+              />
               <div className="mt-2 flex flex-wrap gap-3 text-sm text-mist">
                 <span>{formatDuration(meta.duration)}</span>
                 {meta.uploader && <span>{meta.uploader}</span>}
@@ -212,14 +237,19 @@ export function DownloadPage({
         </section>
       )}
 
-      {!meta && !loading && (
-        <div className="text-sm text-mist/80">
-          Sources actives :{' '}
-          {platforms.length
-            ? platforms.map((p) => p.name).join(' · ') + ' · et plus via yt-dlp'
-            : 'yt-dlp requis'}
-        </div>
-      )}
     </div>
+  )
+}
+
+function ClipboardIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="8" y="3" width="8" height="4" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+    </svg>
   )
 }
