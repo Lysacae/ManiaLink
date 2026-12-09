@@ -56,9 +56,9 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0 flex-col">
       <Nav page={page} onChange={setPage} queueCount={queue.length} />
-      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 pb-24 md:px-8 md:pb-8">
+      <main className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
         {page === 'download' && (
           <DownloadPage
             settings={settings}

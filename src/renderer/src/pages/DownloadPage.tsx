@@ -120,7 +120,7 @@ export function DownloadPage({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 animate-fadeUp">
       <header className="pt-2 md:pt-6">
-        <h1 className="text-4xl font-semibold tracking-tight text-white md:text-5xl">ManiaLink</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-white">ManiaLink</h1>
         <p className="mt-2 text-mist">Colle un lien. Choisis. Télécharge.</p>
       </header>
 
@@ -135,7 +135,7 @@ export function DownloadPage({
             spellCheck={false}
           />
           {detectLabel && (
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-accent/15 px-2 py-1 text-xs font-medium text-accent">
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 bg-accent/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-accent">
               {detectLabel}
             </span>
           )}
@@ -157,7 +157,7 @@ export function DownloadPage({
       </form>
 
       {error && (
-        <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <div className="border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -169,10 +169,10 @@ export function DownloadPage({
               <img
                 src={meta.thumbnail}
                 alt=""
-                className="h-36 w-full shrink-0 rounded-xl object-cover sm:h-28 sm:w-44"
+                className="h-28 w-full shrink-0 object-cover sm:w-44"
               />
             ) : (
-              <div className="flex h-36 w-full shrink-0 items-center justify-center rounded-xl bg-ink-soft text-mist sm:h-28 sm:w-44">
+              <div className="flex h-28 w-full shrink-0 items-center justify-center bg-ink-soft text-mist sm:w-44">
                 Aperçu
               </div>
             )}

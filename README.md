@@ -36,6 +36,10 @@ Build : `npm run dist`
 
 ## Changelog
 
+### 1.2.0
+
+- Interface Bureau : barre d’outils grise, bleu système, coins droits
+
 ### 1.1.0
 
 - Mises à jour GitHub à l’ouverture (popup Installer / Plus tard)

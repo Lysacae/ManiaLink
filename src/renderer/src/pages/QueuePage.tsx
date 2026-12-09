@@ -4,11 +4,8 @@ import { statusLabel } from '../lib/format'
 function ProgressBar({ percent }: { percent: number }) {
   const p = Math.max(0, Math.min(100, percent))
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-line">
-      <div
-        className="h-full rounded-full bg-gradient-to-r from-accent-dim to-accent transition-all duration-300"
-        style={{ width: `${p}%` }}
-      />
+    <div className="h-1.5 w-full overflow-hidden bg-ink-line">
+      <div className="h-full bg-accent transition-all duration-300" style={{ width: `${p}%` }} />
     </div>
   )
 }

@@ -5,19 +5,19 @@ module.exports = {
     extend: {
       colors: {
         ink: {
-          DEFAULT: '#0B0F14',
-          soft: '#10161E',
-          mute: '#141A22',
-          line: '#1E2733'
+          DEFAULT: '#1E1F22',
+          soft: '#16171A',
+          mute: '#26282D',
+          line: '#3A3D44'
         },
         mist: {
-          DEFAULT: '#8B9BB0',
-          bright: '#C5D0DE'
+          DEFAULT: '#A0A4AD',
+          bright: '#E6E7EA'
         },
         accent: {
-          DEFAULT: '#00E5A8',
-          dim: '#00B884',
-          glow: 'rgba(0, 229, 168, 0.18)'
+          DEFAULT: '#4C8DFF',
+          dim: '#3A74D6',
+          glow: 'rgba(76, 141, 255, 0.16)'
         },
         danger: '#FF5C7A',
         warn: '#FFB020'
@@ -27,7 +27,7 @@ module.exports = {
         mono: ['JetBrains Mono', 'Consolas', 'monospace']
       },
       boxShadow: {
-        glow: '0 0 40px rgba(0, 229, 168, 0.12)'
+        glow: 'none'
       },
       keyframes: {
         fadeUp: {

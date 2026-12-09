@@ -30,14 +30,14 @@ export function UpdateDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-6 backdrop-blur-sm">
-      <div className="card-surface w-full max-w-md space-y-4 p-5 text-center shadow-glow animate-fadeUp">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-6">
+      <div className="card-surface w-full max-w-md space-y-4 p-5 text-center animate-fadeUp">
         <h2 className="text-xl font-semibold text-white">Mise à jour disponible</h2>
         <p className="text-sm text-mist">
           Version actuelle {APP_VERSION} → {update.version}
         </p>
         {update.notes ? (
-          <div className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl border border-ink-line bg-ink-soft px-3 py-2 text-left text-sm text-mist-bright">
+          <div className="max-h-48 overflow-y-auto whitespace-pre-wrap border border-ink-line bg-ink-soft px-3 py-2 text-left text-sm text-mist-bright">
             {update.notes}
           </div>
         ) : null}
